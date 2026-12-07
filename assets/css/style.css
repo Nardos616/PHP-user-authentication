@@ -301,6 +301,84 @@ body {
 }
 
 /* =============================================
+   DARK MODE VARIABLES
+   ============================================= */
+
+[data-theme="dark"] {
+    --bg:       #0f172a;
+    --card-bg:  #1e293b;
+    --text:     #f1f5f9;
+    --muted:    #94a3b8;
+    --border:   #334155;
+    --shadow:   0 4px 24px rgba(0, 0, 0, 0.4);
+}
+
+/* Dark mode overrides for elements that use hardcoded colors */
+[data-theme="dark"] .form-group input {
+    background: #0f172a;
+    color: var(--text);
+}
+
+[data-theme="dark"] .form-group input::placeholder {
+    color: #475569;
+}
+
+[data-theme="dark"] .info-table {
+    background: #0f172a;
+}
+
+[data-theme="dark"] .alert-error {
+    background: #3b0a0a;
+    border-color: #7f1d1d;
+}
+
+[data-theme="dark"] .alert-success {
+    background: #052e16;
+    border-color: #166534;
+}
+
+/* =============================================
+   THEME TOGGLE BUTTON
+   ============================================= */
+
+.theme-toggle {
+    position: fixed;
+    top: 16px;
+    right: 16px;
+    z-index: 100;
+    background: var(--card-bg);
+    border: 1.5px solid var(--border);
+    border-radius: 50%;
+    width: 42px;
+    height: 42px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text);
+    box-shadow: var(--shadow);
+    transition: background 0.2s, border-color 0.2s, color 0.2s;
+}
+
+.theme-toggle:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+}
+
+.theme-toggle svg {
+    width: 20px;
+    height: 20px;
+    pointer-events: none;
+}
+
+/* Show the correct icon based on the active theme */
+.theme-toggle .icon-moon { display: block; }
+.theme-toggle .icon-sun  { display: none;  }
+
+[data-theme="dark"] .theme-toggle .icon-moon { display: none;  }
+[data-theme="dark"] .theme-toggle .icon-sun  { display: block; }
+
+/* =============================================
    RESPONSIVE
    ============================================= */
 
@@ -311,5 +389,12 @@ body {
 
     .card-header h1 {
         font-size: 1.3rem;
+    }
+
+    .theme-toggle {
+        top: 10px;
+        right: 10px;
+        width: 36px;
+        height: 36px;
     }
 }
