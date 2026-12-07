@@ -9,31 +9,397 @@
 }
 
 :root {
-    --primary:       #4f46e5;
-    --primary-hover: #4338ca;
-    --danger:        #dc2626;
-    --success:       #16a34a;
-    --bg:            #f1f5f9;
-    --card-bg:       #ffffff;
-    --text:          #1e293b;
-    --muted:         #64748b;
-    --border:        #e2e8f0;
-    --radius:        10px;
-    --shadow:        0 4px 24px rgba(0, 0, 0, 0.08);
-    --font:          'Segoe UI', system-ui, -apple-system, sans-serif;
+    /* accent colours */
+    --primary:        #6366f1;
+    --primary-hover:  #4f46e5;
+    --danger:         #dc2626;
+    --success:        #16a34a;
+
+    /* split-screen dark palette */
+    --page-bg:        #0a0a0f;
+    --panel-bg:       #0d0d14;
+    --panel-border:   rgba(255, 255, 255, 0.07);
+    --divider:        rgba(255, 255, 255, 0.08);
+
+    /* input / card surfaces */
+    --input-bg:       rgba(255, 255, 255, 0.05);
+    --input-border:   rgba(255, 255, 255, 0.12);
+    --input-focus:    rgba(99, 102, 241, 0.5);
+
+    /* text */
+    --text:           #f1f5f9;
+    --text-muted:     #94a3b8;
+    --label:          #cbd5e1;
+
+    /* spotlight colours — left panel (teal/cyan) */
+    --spot-left:      rgba(20, 184, 166, 0.18);
+    --spot-left-glow: rgba(20, 184, 166, 0.35);
+    --accent-left:    #14b8a6;
+
+    /* spotlight colours — right panel (indigo/violet) */
+    --spot-right:      rgba(99, 102, 241, 0.18);
+    --spot-right-glow: rgba(99, 102, 241, 0.35);
+    --accent-right:    #818cf8;
+
+    /* shared */
+    --radius:         12px;
+    --font:           'Segoe UI', system-ui, -apple-system, sans-serif;
+    --transition:     0.35s ease;
+
+    /* legacy aliases kept for dashboard */
+    --bg:             #0a0a0f;
+    --card-bg:        #111827;
+    --muted:          #94a3b8;
+    --border:         rgba(255,255,255,0.1);
+    --shadow:         0 4px 24px rgba(0,0,0,0.5);
+}
+
+/* =============================================
+   GLOBAL
+   ============================================= */
+
+html, body {
+    height: 100%;
 }
 
 body {
     font-family: var(--font);
-    background-color: var(--bg);
+    background: var(--page-bg);
     color: var(--text);
     min-height: 100vh;
     display: flex;
     flex-direction: column;
 }
 
+a {
+    color: var(--primary);
+    text-decoration: none;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
 /* =============================================
-   LAYOUT
+   SPLIT-SCREEN AUTH LAYOUT
+   ============================================= */
+
+.auth-screen {
+    display: flex;
+    min-height: 100vh;
+    width: 100%;
+    overflow: hidden;
+}
+
+/* Each panel takes half the screen */
+.auth-panel {
+    flex: 1;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 48px 40px;
+    overflow: hidden;
+    /* dark base; spotlight overlay added via JS */
+    background: var(--panel-bg);
+    transition: background var(--transition);
+}
+
+/* Vertical divider between the two panels */
+.auth-panel--register {
+    border-right: 1px solid var(--divider);
+}
+
+/* The radial spotlight that follows the cursor */
+.auth-panel .spotlight {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.4s ease;
+    z-index: 0;
+    border-radius: 0;
+}
+
+/* Spotlight active when cursor is over this panel */
+.auth-panel.is-active .spotlight {
+    opacity: 1;
+}
+
+/* Dim the inactive panel */
+.auth-panel.is-dimmed {
+    background: #07070d;
+}
+
+.auth-panel.is-dimmed .panel-content {
+    opacity: 0.45;
+    transition: opacity var(--transition);
+}
+
+.auth-panel .panel-content {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 400px;
+    opacity: 1;
+    transition: opacity var(--transition);
+}
+
+/* =============================================
+   PANEL HEADER
+   ============================================= */
+
+.panel-header {
+    text-align: center;
+    margin-bottom: 32px;
+}
+
+.panel-logo {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+    margin-bottom: 16px;
+}
+
+/* Left panel logo — teal */
+.auth-panel--register .panel-logo {
+    background: linear-gradient(135deg, #0d9488, #14b8a6);
+    box-shadow: 0 0 24px rgba(20, 184, 166, 0.4);
+}
+
+/* Right panel logo — indigo */
+.auth-panel--login .panel-logo {
+    background: linear-gradient(135deg, #4338ca, #6366f1);
+    box-shadow: 0 0 24px rgba(99, 102, 241, 0.4);
+}
+
+.panel-logo svg {
+    width: 26px;
+    height: 26px;
+    fill: #fff;
+}
+
+.panel-header h1 {
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 6px;
+    letter-spacing: -0.02em;
+}
+
+.panel-header p {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+}
+
+/* =============================================
+   FORM ELEMENTS
+   ============================================= */
+
+.form-group {
+    margin-bottom: 16px;
+}
+
+.form-group label {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--label);
+    margin-bottom: 6px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.form-group input {
+    width: 100%;
+    padding: 11px 14px;
+    background: var(--input-bg);
+    border: 1.5px solid var(--input-border);
+    border-radius: var(--radius);
+    font-size: 0.95rem;
+    font-family: var(--font);
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+}
+
+.form-group input:focus {
+    border-color: var(--primary);
+    background: rgba(99, 102, 241, 0.06);
+    box-shadow: 0 0 0 3px var(--input-focus);
+}
+
+.form-group input::placeholder {
+    color: rgba(148, 163, 184, 0.5);
+}
+
+/* =============================================
+   PASSWORD TOGGLE
+   ============================================= */
+
+.password-wrapper {
+    position: relative;
+}
+
+.password-wrapper input {
+    padding-right: 44px;
+}
+
+.toggle-password {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.toggle-password:hover {
+    color: var(--text);
+}
+
+.toggle-password svg {
+    width: 18px;
+    height: 18px;
+    pointer-events: none;
+}
+
+/* =============================================
+   BUTTONS
+   ============================================= */
+
+.btn {
+    display: block;
+    width: 100%;
+    padding: 12px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    font-family: var(--font);
+    border: none;
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: background 0.2s, box-shadow 0.2s, transform 0.1s;
+    margin-top: 8px;
+    color: #fff;
+}
+
+/* Register button — teal */
+.auth-panel--register .btn-primary {
+    background: linear-gradient(135deg, #0d9488, #14b8a6);
+    box-shadow: 0 4px 20px rgba(20, 184, 166, 0.3);
+}
+
+.auth-panel--register .btn-primary:hover {
+    background: linear-gradient(135deg, #0f766e, #0d9488);
+    box-shadow: 0 4px 28px rgba(20, 184, 166, 0.5);
+}
+
+/* Login button — indigo */
+.auth-panel--login .btn-primary {
+    background: linear-gradient(135deg, #4338ca, #6366f1);
+    box-shadow: 0 4px 20px rgba(99, 102, 241, 0.3);
+}
+
+.auth-panel--login .btn-primary:hover {
+    background: linear-gradient(135deg, #3730a3, #4338ca);
+    box-shadow: 0 4px 28px rgba(99, 102, 241, 0.5);
+}
+
+.btn:active {
+    transform: scale(0.98);
+}
+
+/* =============================================
+   ALERT MESSAGES
+   ============================================= */
+
+.alert {
+    padding: 12px 14px;
+    border-radius: var(--radius);
+    font-size: 0.85rem;
+    margin-bottom: 18px;
+    line-height: 1.5;
+}
+
+.alert-error {
+    background: rgba(220, 38, 38, 0.1);
+    color: #fca5a5;
+    border: 1px solid rgba(220, 38, 38, 0.3);
+}
+
+.alert-success {
+    background: rgba(22, 163, 74, 0.1);
+    color: #86efac;
+    border: 1px solid rgba(22, 163, 74, 0.3);
+}
+
+.alert-success a {
+    color: #4ade80;
+    font-weight: 600;
+}
+
+.alert ul {
+    padding-left: 18px;
+    margin: 0;
+}
+
+.alert ul li {
+    margin-top: 4px;
+}
+
+/* =============================================
+   PANEL FOOTER LINK
+   ============================================= */
+
+.panel-footer {
+    text-align: center;
+    margin-top: 20px;
+    font-size: 0.875rem;
+    color: var(--text-muted);
+}
+
+.auth-panel--register .panel-footer a {
+    color: var(--accent-left);
+    font-weight: 600;
+}
+
+.auth-panel--login .panel-footer a {
+    color: var(--accent-right);
+    font-weight: 600;
+}
+
+.panel-footer a:hover {
+    text-decoration: underline;
+}
+
+/* =============================================
+   SITE FOOTER
+   ============================================= */
+
+.site-footer {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    text-align: center;
+    padding: 10px 16px;
+    font-size: 0.75rem;
+    color: rgba(148, 163, 184, 0.4);
+    pointer-events: none;
+    z-index: 10;
+}
+
+/* =============================================
+   DASHBOARD — kept for dashboard/index.php
    ============================================= */
 
 .page-wrapper {
@@ -48,14 +414,11 @@ body {
     background: var(--card-bg);
     border-radius: var(--radius);
     box-shadow: var(--shadow);
+    border: 1px solid var(--border);
     padding: 40px 36px;
     width: 100%;
     max-width: 440px;
 }
-
-/* =============================================
-   HEADER / BRANDING
-   ============================================= */
 
 .card-header {
     text-align: center;
@@ -91,109 +454,6 @@ body {
     color: var(--muted);
 }
 
-/* =============================================
-   FORM ELEMENTS
-   ============================================= */
-
-.form-group {
-    margin-bottom: 18px;
-}
-
-.form-group label {
-    display: block;
-    font-size: 0.875rem;
-    font-weight: 600;
-    color: var(--text);
-    margin-bottom: 6px;
-}
-
-.form-group input {
-    width: 100%;
-    padding: 10px 14px;
-    border: 1.5px solid var(--border);
-    border-radius: var(--radius);
-    font-size: 0.95rem;
-    font-family: var(--font);
-    color: var(--text);
-    background: #fff;
-    transition: border-color 0.2s, box-shadow 0.2s;
-    outline: none;
-}
-
-.form-group input:focus {
-    border-color: var(--primary);
-    box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
-}
-
-.form-group input::placeholder {
-    color: #a0aec0;
-}
-
-/* =============================================
-   BUTTON
-   ============================================= */
-
-.btn {
-    display: block;
-    width: 100%;
-    padding: 11px;
-    background: var(--primary);
-    color: #fff;
-    font-size: 0.95rem;
-    font-weight: 600;
-    font-family: var(--font);
-    border: none;
-    border-radius: var(--radius);
-    cursor: pointer;
-    transition: background 0.2s, transform 0.1s;
-    margin-top: 6px;
-}
-
-.btn:hover {
-    background: var(--primary-hover);
-}
-
-.btn:active {
-    transform: scale(0.98);
-}
-
-/* =============================================
-   ALERT MESSAGES
-   ============================================= */
-
-.alert {
-    padding: 12px 14px;
-    border-radius: var(--radius);
-    font-size: 0.875rem;
-    margin-bottom: 20px;
-    line-height: 1.5;
-}
-
-.alert-error {
-    background: #fef2f2;
-    color: var(--danger);
-    border: 1px solid #fecaca;
-}
-
-.alert-success {
-    background: #f0fdf4;
-    color: var(--success);
-    border: 1px solid #bbf7d0;
-}
-
-.alert ul {
-    padding-left: 18px;
-    margin: 0;
-}
-
-.alert ul li {
-    margin-top: 4px;
-}
-
-/* =============================================
-   FOOTER LINK
-   ============================================= */
-
 .card-footer {
     text-align: center;
     margin-top: 22px;
@@ -203,35 +463,15 @@ body {
 
 .card-footer a {
     color: var(--primary);
-    text-decoration: none;
     font-weight: 600;
 }
-
-.card-footer a:hover {
-    text-decoration: underline;
-}
-
-/* =============================================
-   SITE FOOTER
-   ============================================= */
-
-.site-footer {
-    text-align: center;
-    padding: 16px;
-    font-size: 0.8rem;
-    color: var(--muted);
-}
-
-/* =============================================
-   DASHBOARD INFO TABLE
-   ============================================= */
 
 .info-table {
     width: 100%;
     border-collapse: collapse;
     font-size: 0.92rem;
     margin-bottom: 24px;
-    background: #f8fafc;
+    background: rgba(255,255,255,0.03);
     border: 1px solid var(--border);
     border-radius: var(--radius);
     overflow: hidden;
@@ -256,6 +496,18 @@ body {
 
 .btn-danger {
     background: var(--danger);
+    color: #fff;
+    display: block;
+    width: 100%;
+    padding: 11px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    font-family: var(--font);
+    border: none;
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+    margin-top: 6px;
 }
 
 .btn-danger:hover {
@@ -263,138 +515,43 @@ body {
 }
 
 /* =============================================
-   PASSWORD TOGGLE
-   ============================================= */
-
-.password-wrapper {
-    position: relative;
-}
-
-.password-wrapper input {
-    padding-right: 44px; /* leave room for the toggle button */
-}
-
-.toggle-password {
-    position: absolute;
-    right: 12px;
-    top: 50%;
-    transform: translateY(-50%);
-    background: none;
-    border: none;
-    cursor: pointer;
-    padding: 0;
-    color: var(--muted);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    line-height: 1;
-}
-
-.toggle-password:hover {
-    color: var(--primary);
-}
-
-.toggle-password svg {
-    width: 20px;
-    height: 20px;
-    pointer-events: none; /* clicks pass through to the button */
-}
-
-/* =============================================
-   DARK MODE VARIABLES
-   ============================================= */
-
-[data-theme="dark"] {
-    --bg:       #0f172a;
-    --card-bg:  #1e293b;
-    --text:     #f1f5f9;
-    --muted:    #94a3b8;
-    --border:   #334155;
-    --shadow:   0 4px 24px rgba(0, 0, 0, 0.4);
-}
-
-/* Dark mode overrides for elements that use hardcoded colors */
-[data-theme="dark"] .form-group input {
-    background: #0f172a;
-    color: var(--text);
-}
-
-[data-theme="dark"] .form-group input::placeholder {
-    color: #475569;
-}
-
-[data-theme="dark"] .info-table {
-    background: #0f172a;
-}
-
-[data-theme="dark"] .alert-error {
-    background: #3b0a0a;
-    border-color: #7f1d1d;
-}
-
-[data-theme="dark"] .alert-success {
-    background: #052e16;
-    border-color: #166534;
-}
-
-/* =============================================
-   THEME TOGGLE BUTTON
-   ============================================= */
-
-.theme-toggle {
-    position: fixed;
-    top: 16px;
-    right: 16px;
-    z-index: 100;
-    background: var(--card-bg);
-    border: 1.5px solid var(--border);
-    border-radius: 50%;
-    width: 42px;
-    height: 42px;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: var(--text);
-    box-shadow: var(--shadow);
-    transition: background 0.2s, border-color 0.2s, color 0.2s;
-}
-
-.theme-toggle:hover {
-    border-color: var(--primary);
-    color: var(--primary);
-}
-
-.theme-toggle svg {
-    width: 20px;
-    height: 20px;
-    pointer-events: none;
-}
-
-/* Show the correct icon based on the active theme */
-.theme-toggle .icon-moon { display: block; }
-.theme-toggle .icon-sun  { display: none;  }
-
-[data-theme="dark"] .theme-toggle .icon-moon { display: none;  }
-[data-theme="dark"] .theme-toggle .icon-sun  { display: block; }
-
-/* =============================================
    RESPONSIVE
    ============================================= */
 
+@media (max-width: 768px) {
+    .auth-screen {
+        flex-direction: column;
+    }
+
+    .auth-panel {
+        padding: 40px 24px;
+    }
+
+    .auth-panel--register {
+        border-right: none;
+        border-bottom: 1px solid var(--divider);
+    }
+
+    /* Spotlight effect disabled on touch — hover doesn't apply */
+    .auth-panel.is-dimmed {
+        background: var(--panel-bg);
+    }
+
+    .auth-panel.is-dimmed .panel-content {
+        opacity: 1;
+    }
+}
+
 @media (max-width: 480px) {
+    .auth-panel {
+        padding: 32px 20px;
+    }
+
+    .panel-header h1 {
+        font-size: 1.35rem;
+    }
+
     .card {
         padding: 28px 20px;
-    }
-
-    .card-header h1 {
-        font-size: 1.3rem;
-    }
-
-    .theme-toggle {
-        top: 10px;
-        right: 10px;
-        width: 36px;
-        height: 36px;
     }
 }
