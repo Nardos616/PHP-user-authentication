@@ -263,6 +263,44 @@ body {
 }
 
 /* =============================================
+   PASSWORD TOGGLE
+   ============================================= */
+
+.password-wrapper {
+    position: relative;
+}
+
+.password-wrapper input {
+    padding-right: 44px; /* leave room for the toggle button */
+}
+
+.toggle-password {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+}
+
+.toggle-password:hover {
+    color: var(--primary);
+}
+
+.toggle-password svg {
+    width: 20px;
+    height: 20px;
+    pointer-events: none; /* clicks pass through to the button */
+}
+
+/* =============================================
    RESPONSIVE
    ============================================= */
 
