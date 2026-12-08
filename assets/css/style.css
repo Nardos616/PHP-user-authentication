@@ -9,89 +9,47 @@
 }
 
 :root {
-    /* accent colours */
-    --primary:        #6366f1;
-    --primary-hover:  #4f46e5;
-    --danger:         #dc2626;
-    --success:        #16a34a;
-
-    /* split-screen dark palette */
-    --page-bg:        #0a0a0f;
-    --panel-bg:       #0d0d14;
-    --panel-border:   rgba(255, 255, 255, 0.07);
-    --divider:        rgba(255, 255, 255, 0.08);
-
-    /* input / card surfaces */
-    --input-bg:       rgba(255, 255, 255, 0.05);
-    --input-border:   rgba(255, 255, 255, 0.12);
-    --input-focus:    rgba(99, 102, 241, 0.5);
-
-    /* text */
-    --text:           #f1f5f9;
-    --text-muted:     #94a3b8;
-    --label:          #cbd5e1;
-
-    /* spotlight colours — left panel (teal/cyan) */
-    --spot-left:      rgba(20, 184, 166, 0.18);
-    --spot-left-glow: rgba(20, 184, 166, 0.35);
-    --accent-left:    #14b8a6;
-
-    /* spotlight colours — right panel (indigo/violet) */
-    --spot-right:      rgba(99, 102, 241, 0.18);
-    --spot-right-glow: rgba(99, 102, 241, 0.35);
-    --accent-right:    #818cf8;
-
-    /* shared */
-    --radius:         12px;
-    --font:           'Segoe UI', system-ui, -apple-system, sans-serif;
-    --transition:     0.35s ease;
-
-    /* legacy aliases kept for dashboard */
-    --bg:             #0a0a0f;
-    --card-bg:        #111827;
-    --muted:          #94a3b8;
-    --border:         rgba(255,255,255,0.1);
-    --shadow:         0 4px 24px rgba(0,0,0,0.5);
+    --primary:   #6366f1;
+    --danger:    #dc2626;
+    --radius:    12px;
+    --font:      'Segoe UI', system-ui, -apple-system, sans-serif;
+    --bg:        #000;
+    --card-bg:   #0f0f0f;
+    --text:      #f1f5f9;
+    --muted:     #94a3b8;
+    --border:    rgba(255,255,255,0.1);
+    --shadow:    0 4px 24px rgba(0,0,0,0.8);
 }
 
 /* =============================================
    GLOBAL
    ============================================= */
 
-html, body {
-    height: 100%;
-}
+html, body { height: 100%; margin: 0; padding: 0; }
 
 body {
     font-family: var(--font);
-    background: var(--page-bg);
-    color: var(--text);
+    background: #000;
+    color: #fff;
     min-height: 100vh;
     display: flex;
     flex-direction: column;
 }
 
-a {
-    color: var(--primary);
-    text-decoration: none;
-}
-
-a:hover {
-    text-decoration: underline;
-}
+a { color: #818cf8; text-decoration: none; }
+a:hover { text-decoration: underline; }
 
 /* =============================================
-   SPLIT-SCREEN AUTH LAYOUT
+   SPLIT-SCREEN LAYOUT
    ============================================= */
 
 .auth-screen {
     display: flex;
     min-height: 100vh;
     width: 100%;
-    overflow: hidden;
 }
 
-/* Each panel takes half the screen */
+/* ── Panel ───────────────────────────────────── */
 .auth-panel {
     flex: 1;
     position: relative;
@@ -100,59 +58,75 @@ a:hover {
     justify-content: center;
     padding: 48px 40px;
     overflow: hidden;
-    /* dark base; spotlight overlay added via JS */
-    background: var(--panel-bg);
-    transition: background var(--transition);
+    background: #05050d;
+    cursor: none;
 }
 
-/* Vertical divider between the two panels */
-.auth-panel--register {
-    border-right: 1px solid var(--divider);
-}
+.auth-panel--register { border-right: 1px solid #111; }
 
-/* The radial spotlight that follows the cursor */
-.auth-panel .spotlight {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    opacity: 0;
-    transition: opacity 0.4s ease;
-    z-index: 0;
-    border-radius: 0;
-}
-
-/* Spotlight active when cursor is over this panel */
-.auth-panel.is-active .spotlight {
-    opacity: 1;
-}
-
-/* Dim the inactive panel */
-.auth-panel.is-dimmed {
-    background: #07070d;
-}
-
-.auth-panel.is-dimmed .panel-content {
-    opacity: 0.45;
-    transition: opacity var(--transition);
-}
-
-.auth-panel .panel-content {
+/* ── Panel content wrapper ───────────────────── */
+/* z-index: 1 so it's above the panel background */
+.panel-content {
     position: relative;
     z-index: 1;
     width: 100%;
     max-width: 400px;
-    opacity: 1;
-    transition: opacity var(--transition);
+}
+
+/* ── Header: always lit, sits above the mask ─── */
+/* z-index: 20 — above the torch-mask (z-index 10) */
+.panel-header {
+    text-align: center;
+    margin-bottom: 32px;
+    position: relative;
+    z-index: 20;
+}
+
+/* ── Form torch wrapper ──────────────────────── */
+/* The mask is a child of this, positioned absolute */
+/* Form content is also a child — z-index LOWER than mask */
+/* The mask's transparent gradient reveals form content */
+.form-torch-wrap {
+    position: relative;
+}
+
+/* ── Torch mask: the dark overlay ───────────────
+   - Sits on TOP of form content (z-index 10)
+   - pointer-events: none → clicks pass through
+   - background starts solid black
+   - JS writes radial-gradient: transparent=lit, #000=dark
+   ─────────────────────────────────────────────── */
+.torch-mask {
+    position: absolute;
+    inset: -32px;          /* bleed past form edges so no light leaks at border */
+    z-index: 10;           /* ABOVE form content */
+    pointer-events: none;  /* clicks pass through to inputs below */
+    background: #000;      /* fully dark by default */
+}
+
+/* ── Custom cursor glow ──────────────────────── */
+.torch-cursor {
+    position: fixed;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: rgba(255, 240, 200, 0.95);
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+    box-shadow:
+        0 0 6px   3px  rgba(255, 255, 255, 1.0),
+        0 0 20px  10px rgba(255, 240, 180, 0.85),
+        0 0 50px  26px rgba(255, 210, 100, 0.55),
+        0 0 90px  50px rgba(255, 170,  50, 0.28),
+        0 0 140px 80px rgba(255, 130,  20, 0.10);
+    opacity: 0;
+    transition: opacity 0.25s ease;
 }
 
 /* =============================================
    PANEL HEADER
    ============================================= */
-
-.panel-header {
-    text-align: center;
-    margin-bottom: 32px;
-}
 
 .panel-logo {
     display: inline-flex;
@@ -164,50 +138,32 @@ a:hover {
     margin-bottom: 16px;
 }
 
-/* Left panel logo — teal */
-.auth-panel--register .panel-logo {
-    background: linear-gradient(135deg, #0d9488, #14b8a6);
-    box-shadow: 0 0 24px rgba(20, 184, 166, 0.4);
-}
+.auth-panel--register .panel-logo { background: linear-gradient(135deg, #0d9488, #14b8a6); }
+.auth-panel--login    .panel-logo { background: linear-gradient(135deg, #4338ca, #6366f1); }
 
-/* Right panel logo — indigo */
-.auth-panel--login .panel-logo {
-    background: linear-gradient(135deg, #4338ca, #6366f1);
-    box-shadow: 0 0 24px rgba(99, 102, 241, 0.4);
-}
-
-.panel-logo svg {
-    width: 26px;
-    height: 26px;
-    fill: #fff;
-}
+.panel-logo svg { width: 26px; height: 26px; fill: #fff; }
 
 .panel-header h1 {
     font-size: 1.6rem;
     font-weight: 700;
-    color: var(--text);
+    color: #fff;
     margin-bottom: 6px;
     letter-spacing: -0.02em;
 }
 
-.panel-header p {
-    font-size: 0.9rem;
-    color: var(--text-muted);
-}
+.panel-header p { font-size: 0.9rem; color: #8ba0b8; }
 
 /* =============================================
    FORM ELEMENTS
    ============================================= */
 
-.form-group {
-    margin-bottom: 16px;
-}
+.form-group { margin-bottom: 16px; }
 
 .form-group label {
     display: block;
     font-size: 0.8rem;
     font-weight: 600;
-    color: var(--label);
+    color: #cbd5e1;
     margin-bottom: 6px;
     letter-spacing: 0.04em;
     text-transform: uppercase;
@@ -216,37 +172,39 @@ a:hover {
 .form-group input {
     width: 100%;
     padding: 11px 14px;
-    background: var(--input-bg);
-    border: 1.5px solid var(--input-border);
+    background: rgba(255,255,255,0.09);
+    border: 1.5px solid rgba(255,255,255,0.18);
     border-radius: var(--radius);
     font-size: 0.95rem;
     font-family: var(--font);
-    color: var(--text);
+    color: #fff;
     outline: none;
-    transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    -webkit-text-fill-color: #fff;
+}
+
+/* Keep autofill styled (browser default autofill is a bright yellow/blue) */
+.form-group input:-webkit-autofill,
+.form-group input:-webkit-autofill:hover,
+.form-group input:-webkit-autofill:focus {
+    -webkit-box-shadow: 0 0 0 1000px rgba(20, 28, 48, 0.98) inset;
+    -webkit-text-fill-color: #fff;
+    caret-color: #fff;
 }
 
 .form-group input:focus {
-    border-color: var(--primary);
-    background: rgba(99, 102, 241, 0.06);
-    box-shadow: 0 0 0 3px var(--input-focus);
+    border-color: rgba(255,255,255,0.55);
+    box-shadow: 0 0 0 3px rgba(255,255,255,0.1);
 }
 
-.form-group input::placeholder {
-    color: rgba(148, 163, 184, 0.5);
-}
+.form-group input::placeholder { color: rgba(255,255,255,0.3); }
 
 /* =============================================
    PASSWORD TOGGLE
    ============================================= */
 
-.password-wrapper {
-    position: relative;
-}
-
-.password-wrapper input {
-    padding-right: 44px;
-}
+.password-wrapper { position: relative; }
+.password-wrapper input { padding-right: 44px; }
 
 .toggle-password {
     position: absolute;
@@ -257,21 +215,14 @@ a:hover {
     border: none;
     cursor: pointer;
     padding: 0;
-    color: var(--text-muted);
+    color: rgba(255,255,255,0.4);
     display: flex;
     align-items: center;
     justify-content: center;
 }
 
-.toggle-password:hover {
-    color: var(--text);
-}
-
-.toggle-password svg {
-    width: 18px;
-    height: 18px;
-    pointer-events: none;
-}
+.toggle-password:hover { color: rgba(255,255,255,0.9); }
+.toggle-password svg { width: 18px; height: 18px; pointer-events: none; }
 
 /* =============================================
    BUTTONS
@@ -287,39 +238,19 @@ a:hover {
     border: none;
     border-radius: var(--radius);
     cursor: pointer;
-    transition: background 0.2s, box-shadow 0.2s, transform 0.1s;
+    transition: opacity 0.2s, transform 0.1s;
     margin-top: 8px;
     color: #fff;
 }
 
-/* Register button — teal */
-.auth-panel--register .btn-primary {
-    background: linear-gradient(135deg, #0d9488, #14b8a6);
-    box-shadow: 0 4px 20px rgba(20, 184, 166, 0.3);
-}
+.auth-panel--register .btn-primary { background: linear-gradient(135deg, #0d9488, #14b8a6); }
+.auth-panel--login    .btn-primary { background: linear-gradient(135deg, #4338ca, #6366f1); }
 
-.auth-panel--register .btn-primary:hover {
-    background: linear-gradient(135deg, #0f766e, #0d9488);
-    box-shadow: 0 4px 28px rgba(20, 184, 166, 0.5);
-}
-
-/* Login button — indigo */
-.auth-panel--login .btn-primary {
-    background: linear-gradient(135deg, #4338ca, #6366f1);
-    box-shadow: 0 4px 20px rgba(99, 102, 241, 0.3);
-}
-
-.auth-panel--login .btn-primary:hover {
-    background: linear-gradient(135deg, #3730a3, #4338ca);
-    box-shadow: 0 4px 28px rgba(99, 102, 241, 0.5);
-}
-
-.btn:active {
-    transform: scale(0.98);
-}
+.btn:hover  { opacity: 0.88; }
+.btn:active { transform: scale(0.98); }
 
 /* =============================================
-   ALERT MESSAGES
+   ALERTS
    ============================================= */
 
 .alert {
@@ -330,31 +261,11 @@ a:hover {
     line-height: 1.5;
 }
 
-.alert-error {
-    background: rgba(220, 38, 38, 0.1);
-    color: #fca5a5;
-    border: 1px solid rgba(220, 38, 38, 0.3);
-}
-
-.alert-success {
-    background: rgba(22, 163, 74, 0.1);
-    color: #86efac;
-    border: 1px solid rgba(22, 163, 74, 0.3);
-}
-
-.alert-success a {
-    color: #4ade80;
-    font-weight: 600;
-}
-
-.alert ul {
-    padding-left: 18px;
-    margin: 0;
-}
-
-.alert ul li {
-    margin-top: 4px;
-}
+.alert-error   { background: rgba(220,38,38,0.15); color: #fca5a5; border: 1px solid rgba(220,38,38,0.4); }
+.alert-success { background: rgba(22,163,74,0.15);  color: #86efac; border: 1px solid rgba(22,163,74,0.4); }
+.alert-success a { color: #4ade80; font-weight: 600; }
+.alert ul { padding-left: 18px; margin: 0; }
+.alert ul li { margin-top: 4px; }
 
 /* =============================================
    PANEL FOOTER LINK
@@ -364,22 +275,12 @@ a:hover {
     text-align: center;
     margin-top: 20px;
     font-size: 0.875rem;
-    color: var(--text-muted);
+    color: #64748b;
 }
 
-.auth-panel--register .panel-footer a {
-    color: var(--accent-left);
-    font-weight: 600;
-}
-
-.auth-panel--login .panel-footer a {
-    color: var(--accent-right);
-    font-weight: 600;
-}
-
-.panel-footer a:hover {
-    text-decoration: underline;
-}
+.auth-panel--register .panel-footer a { color: #14b8a6; font-weight: 600; }
+.auth-panel--login    .panel-footer a { color: #818cf8; font-weight: 600; }
+.panel-footer a:hover { text-decoration: underline; }
 
 /* =============================================
    SITE FOOTER
@@ -387,19 +288,17 @@ a:hover {
 
 .site-footer {
     position: fixed;
-    bottom: 0;
-    left: 0;
-    right: 0;
+    bottom: 0; left: 0; right: 0;
     text-align: center;
     padding: 10px 16px;
     font-size: 0.75rem;
-    color: rgba(148, 163, 184, 0.4);
+    color: rgba(255,255,255,0.15);
     pointer-events: none;
-    z-index: 10;
+    z-index: 100;
 }
 
 /* =============================================
-   DASHBOARD — kept for dashboard/index.php
+   DASHBOARD
    ============================================= */
 
 .page-wrapper {
@@ -420,138 +319,65 @@ a:hover {
     max-width: 440px;
 }
 
-.card-header {
-    text-align: center;
-    margin-bottom: 28px;
-}
+.card-header { text-align: center; margin-bottom: 28px; }
 
 .card-header .logo {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 52px;
-    height: 52px;
-    background: var(--primary);
-    border-radius: 12px;
-    margin-bottom: 14px;
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 52px; height: 52px; background: var(--primary);
+    border-radius: 12px; margin-bottom: 14px;
 }
 
-.card-header .logo svg {
-    width: 28px;
-    height: 28px;
-    fill: #fff;
-}
-
-.card-header h1 {
-    font-size: 1.5rem;
-    font-weight: 700;
-    color: var(--text);
-    margin-bottom: 4px;
-}
-
-.card-header p {
-    font-size: 0.9rem;
-    color: var(--muted);
-}
-
-.card-footer {
-    text-align: center;
-    margin-top: 22px;
-    font-size: 0.875rem;
-    color: var(--muted);
-}
-
-.card-footer a {
-    color: var(--primary);
-    font-weight: 600;
-}
+.card-header .logo svg { width: 28px; height: 28px; fill: #fff; }
+.card-header h1 { font-size: 1.5rem; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+.card-header p  { font-size: 0.9rem; color: var(--muted); }
+.card-footer { text-align: center; margin-top: 22px; font-size: 0.875rem; color: var(--muted); }
+.card-footer a { color: var(--primary); font-weight: 600; }
 
 .info-table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 0.92rem;
-    margin-bottom: 24px;
-    background: rgba(255,255,255,0.03);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    overflow: hidden;
+    width: 100%; border-collapse: collapse; font-size: 0.92rem;
+    margin-bottom: 24px; background: rgba(255,255,255,0.03);
+    border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden;
 }
 
-.info-table td {
-    padding: 12px 16px;
-}
-
-.info-table tr + tr td {
-    border-top: 1px solid var(--border);
-}
-
-.info-table .label {
-    color: var(--muted);
-    width: 40%;
-}
-
-.info-table .value {
-    font-weight: 600;
-}
+.info-table td { padding: 12px 16px; }
+.info-table tr + tr td { border-top: 1px solid var(--border); }
+.info-table .label { color: var(--muted); width: 40%; }
+.info-table .value { font-weight: 600; }
 
 .btn-danger {
-    background: var(--danger);
-    color: #fff;
-    display: block;
-    width: 100%;
-    padding: 11px;
-    font-size: 0.95rem;
-    font-weight: 600;
-    font-family: var(--font);
-    border: none;
-    border-radius: var(--radius);
-    cursor: pointer;
-    transition: background 0.2s, transform 0.1s;
-    margin-top: 6px;
+    background: var(--danger); color: #fff; display: block; width: 100%;
+    padding: 11px; font-size: 0.95rem; font-weight: 600; font-family: var(--font);
+    border: none; border-radius: var(--radius); cursor: pointer;
+    transition: background 0.2s, transform 0.1s; margin-top: 6px;
 }
-
-.btn-danger:hover {
-    background: #b91c1c;
-}
+.btn-danger:hover { background: #b91c1c; }
 
 /* =============================================
-   RESPONSIVE
+   RESPONSIVE — disable torch on mobile
    ============================================= */
 
 @media (max-width: 768px) {
-    .auth-screen {
-        flex-direction: column;
-    }
+    .auth-screen { flex-direction: column; }
 
     .auth-panel {
         padding: 40px 24px;
+        cursor: auto;
+        min-height: 100vh;
     }
 
     .auth-panel--register {
         border-right: none;
-        border-bottom: 1px solid var(--divider);
+        border-bottom: 1px solid #111;
+        min-height: auto;
     }
 
-    /* Spotlight effect disabled on touch — hover doesn't apply */
-    .auth-panel.is-dimmed {
-        background: var(--panel-bg);
-    }
-
-    .auth-panel.is-dimmed .panel-content {
-        opacity: 1;
-    }
+    /* Hide torch on mobile — full content always visible */
+    .torch-mask   { display: none; }
+    .torch-cursor { display: none; }
 }
 
 @media (max-width: 480px) {
-    .auth-panel {
-        padding: 32px 20px;
-    }
-
-    .panel-header h1 {
-        font-size: 1.35rem;
-    }
-
-    .card {
-        padding: 28px 20px;
-    }
+    .auth-panel      { padding: 32px 20px; }
+    .panel-header h1 { font-size: 1.35rem; }
+    .card            { padding: 28px 20px; }
 }
